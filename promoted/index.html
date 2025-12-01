@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Promoted Products</title>
+  <link rel="stylesheet" href="/stock/assests/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/stock/assests/font-awesome/css/font-awesome.min.css">
+  <style>
+    body { padding-top: 20px; }
+    .product-card { border: 1px solid #eee; padding: 12px; border-radius: 6px; height:100%; }
+    .product-image { max-height:160px; object-fit:contain; width:100%; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="mb-3">Promoted Products</h1>
+      <p class="text-muted">This page lists products marked as promoted. If no data appears, the backend endpoint may not be configured yet.</p>
+    </div>
+  </div>
+
+  <div id="promoted-list" class="row"></div>
+
+  <div id="promoted-empty" class="alert alert-info" style="display:none;">
+    No promoted products found. If you expect products here, ensure the backend endpoint <code>php_action/fetchPromoted.php</code> exists and returns JSON.
+  </div>
+
+</div>
+
+<script src="/stock/assests/jquery/jquery.min.js"></script>
+<script src="/stock/assests/bootstrap/js/bootstrap.min.js"></script>
+<script>
+  // Attempt to fetch promoted products from server endpoint
+  $(function(){
+    var endpoint = '/stock/php_action/fetchPromoted.php';
+    $.ajax({
+      url: endpoint,
+      method: 'GET',
+      dataType: 'json',
+      success: function(data){
+        if(!data || !data.length){
+          $('#promoted-empty').show();
+          return;
+        }
+        var $list = $('#promoted-list');
+        data.forEach(function(p){
+          var image = p.product_image || '/stock/assests/images/photo_default.png';
+          var html = '<div class="col-sm-6 col-md-4" style="margin-bottom:16px;">'
+                    + '<div class="product-card">'
+                    + '<img class="product-image" src="' + image + '" alt="' + (p.product_name||'') + '">' 
+                    + '<h4 style="margin-top:8px;">' + (p.product_name||'Unnamed') + '</h4>'
+                    + '<p class="text-muted">Brand: ' + (p.brand_name||'') + '</p>'
+                    + '<p><strong>Rate: </strong>' + (p.rate||'0') + ' &nbsp; <strong>Qty:</strong> ' + (p.quantity||'0') + '</p>'
+                    + '</div></div>';
+          $list.append(html);
+        });
+      },
+      error: function(xhr, status, err){
+        // show friendly message if endpoint missing or server error
+        $('#promoted-empty').text('Could not load promoted products. Endpoint '+endpoint+' may be missing or returned an error.').show();
+      }
+    });
+  });
+</script>
+</body>
+</html>
