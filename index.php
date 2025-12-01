@@ -89,13 +89,23 @@ if($_POST) {
 					<div class="panel-body">
 
 						<div class="messages">
-							<?php if($errors) {
+							<?php
+							// show reset success
+							if(isset($_SESSION['reset_success'])){
+								echo '<div class="alert alert-success" role="alert">' . $_SESSION['reset_success'] . '</div>';
+								unset($_SESSION['reset_success']);
+							}
+							if(isset($_SESSION['fp_error'])){
+								echo '<div class="alert alert-danger" role="alert">' . $_SESSION['fp_error'] . '</div>';
+								unset($_SESSION['fp_error']);
+							}
+							if($errors) {
 								foreach ($errors as $key => $value) {
-									echo '<div class="alert alert-warning" role="alert">
-									<i class="glyphicon glyphicon-exclamation-sign"></i>
-									'.$value.'</div>';										
-									}
-								} ?>
+									echo '<div class="alert alert-warning" role="alert">'
+									 . '<i class="glyphicon glyphicon-exclamation-sign"></i> ' . $value . '</div>';
+								}
+							}
+							?>
 						</div>
 
 						<form class="form-horizontal" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="post" id="loginForm">
@@ -111,7 +121,11 @@ if($_POST) {
 									<div class="col-sm-10">
 									  <input type="password" class="form-control" id="password" name="password" placeholder="Password" autocomplete="off" />
 									</div>
-								</div>								
+								</div>
+								<input type="hidden" name="loginForm" value="1"/>
+								<div class="text-center" style="margin-top:8px;">
+									<a href="forgot_password.php">Forgot password?</a>
+								</div>
 								<div class="form-group">
 									<div class="col-sm-offset-2 col-sm-10">
 									  <button type="submit" class="btn btn-default"> <i class="glyphicon glyphicon-log-in"></i> Sign in</button>
